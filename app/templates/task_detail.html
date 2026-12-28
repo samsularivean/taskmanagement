@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Task Detail</title>
+<style>body{margin:0;font-family:system-ui;background:#f5f7fb}
+.nav{padding:12px 24px;background:rgba(255,255,255,.6);backdrop-filter:blur(12px)}
+.card{background:rgba(255,255,255,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:16px;margin:24px}
+.timeline{border-left:2px solid #667eea;padding-left:16px}
+.step{margin:12px 0}
+</style></head>
+<body><div class="nav"><a href="/tasks">← Tasks</a> <a href="/tasks/{{task.id}}/edit">Edit</a></div>
+<div class="card"><h2>{{task.task_code}} — {{task.title}}</h2>
+<p>{{task.description}}</p>
+<p>Status: {{task.status}} · Priority: {{task.priority}} · Progress: {{task.progress}}%</p>
+<p>Start: {{task.start_date}} · Due: {{task.due_date}} · Completed: {{task.completed_at}}</p>
+<form method="post" action="/tasks/{{task.id}}/status" style="display:flex;gap:8px">
+<select name="status">{% for s in ['Backlog','To Do','In Progress','Review','Done','Blocked'] %}<option value="{{s}}" {% if task.status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
+<button>Update Status</button></form></div>
+<div class="card"><h3>Timeline</h3><div class="timeline">
+{% for w in task.workflows %}<div class="step"><b>{{w.step_name}}</b> {{w.from_status}} → {{w.to_status}}<br><small>{{w.created_at}} · {{w.note}}</small></div>{% endfor %}</div></div>
+</body></html>

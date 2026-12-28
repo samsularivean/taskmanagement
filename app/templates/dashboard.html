@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dashboard</title>
+<style>body{margin:0;font-family:system-ui;background:#f5f7fb}
+.nav{position:sticky;top:0;background:rgba(255,255,255,.6);backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,0,0,.08);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card{background:rgba(255,255,255,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:16px;margin:12px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:24px}
+.badge{padding:2px 8px;border-radius:6px;font-size:12px;background:#e0e7ff;color:#3730a3}
+</style></head>
+<body>
+<nav class="nav"><div><b>Task Management</b> · <a href="/dashboard">Overview</a> <a href="/tasks">Tasks</a> <a href="/tasks/new">New</a></div>
+<div>DB: <span class="badge">{{ 'OK' if db_ok else 'DOWN' }}</span> · {{user.username}} · <a href="/logout">Logout</a></div></nav>
+<div class="grid">
+<div class="card"><h3>Total Users</h3><p style="font-size:28px">{{total_users}}</p></div>
+<div class="card"><h3>Total Tasks</h3><p style="font-size:28px">{{total_tasks}}</p></div>
+<div class="card"><h3>DB Status</h3><p style="font-size:28px">{{ 'Online' if db_ok else 'Offline' }}</p></div>
+</div>
+<div class="card" style="margin:24px"><h3>Recent Tasks</h3>
+<table width="100%"><tr><th>Code</th><th>Title</th><th>Status</th><th>Progress</th></tr>
+{% for t in recent %}<tr><td>{{t.task_code}}</td><td>{{t.title}}</td><td>{{t.status}}</td><td>{{t.progress}}%</td></tr>{% endfor %}</table></div>
+<div class="card" style="margin:24px"><canvas id="chart"></canvas></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>new Chart(document.getElementById('chart'),{type:'bar',data:{labels:['Tasks'],datasets:[{label:'Count',data:[{{total_tasks}}]}]}});</script>
+</body></html>
