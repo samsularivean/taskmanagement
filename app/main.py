@@ -34,13 +34,13 @@ def root(request: Request, user=Depends(current_user)):
 
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request})
+    return templates.TemplateResponse(request, "login.html")
 
 @app.post("/login")
 def login(request: Request, username: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
     user = db.query(User).filter((User.username==username)|(User.email==username)).first()
     if not user or not pwd.verify(password, user.password_hash):
-        return templates.TemplateResponse("login.html", {"request": request, "error": "Username atau password salah"}, status_code=401)
+        return templates.TemplateResponse(request, "login.html", {"error": "Username atau password salah"}, status_code=401)
     resp = RedirectResponse("/dashboard", status_code=302)
     resp.set_cookie(settings.SESSION_COOKIE_NAME, serializer.dumps(user.id), httponly=True, samesite="lax")
     return resp
@@ -62,7 +62,7 @@ def dashboard(request: Request, user=Depends(current_user), db: Session = Depend
     except Exception:
         db_ok = False
     recent = db.query(DailyTask).order_by(DailyTask.created_at.desc()).limit(5).all()
-    return templates.TemplateResponse("dashboard.html", {"request": request, "user": user, "total_users": total_users, "total_tasks": total_tasks, "db_ok": db_ok, "recent": recent})
+    return templates.TemplateResponse(request, "dashboard.html", {"user": user, "total_users": total_users, "total_tasks": total_tasks, "db_ok": db_ok, "recent": recent})
 
 # Tasks CRUD
 @app.get("/tasks", response_class=HTMLResponse)
@@ -74,12 +74,12 @@ def tasks_list(request: Request, user=Depends(current_user), db: Session = Depen
     if priority: query = query.filter(DailyTask.priority==priority)
     if category: query = query.filter(DailyTask.category==category)
     tasks = query.order_by(DailyTask.created_at.desc()).all()
-    return templates.TemplateResponse("tasks_list.html", {"request": request, "user": user, "tasks": tasks, "q": q, "status": status, "priority": priority, "category": category})
+    return templates.TemplateResponse(request, "tasks_list.html", {"user": user, "tasks": tasks, "q": q, "status": status, "priority": priority, "category": category})
 
 @app.get("/tasks/new", response_class=HTMLResponse)
 def task_new(request: Request, user=Depends(current_user)):
     if not user: return RedirectResponse("/login", status_code=302)
-    return templates.TemplateResponse("task_form.html", {"request": request, "user": user, "task": None})
+    return templates.TemplateResponse(request, "task_form.html", {"user": user, "task": None})
 
 @app.post("/tasks/new")
 def task_create(request: Request, user=Depends(current_user), db: Session = Depends(get_db),
@@ -103,14 +103,14 @@ def task_detail(request: Request, tid: int, user=Depends(current_user), db: Sess
     if not user: return RedirectResponse("/login", status_code=302)
     t = db.get(DailyTask, tid)
     if not t or t.user_id != user.id: raise HTTPException(404)
-    return templates.TemplateResponse("task_detail.html", {"request": request, "user": user, "task": t})
+    return templates.TemplateResponse(request, "task_detail.html", {"user": user, "task": t})
 
 @app.get("/tasks/{tid}/edit", response_class=HTMLResponse)
 def task_edit_page(request: Request, tid: int, user=Depends(current_user), db: Session = Depends(get_db)):
     if not user: return RedirectResponse("/login", status_code=302)
     t = db.get(DailyTask, tid)
     if not t or t.user_id != user.id: raise HTTPException(404)
-    return templates.TemplateResponse("task_form.html", {"request": request, "user": user, "task": t})
+    return templates.TemplateResponse(request, "task_form.html", {"user": user, "task": t})
 
 @app.post("/tasks/{tid}/edit")
 def task_update(request: Request, tid: int, user=Depends(current_user), db: Session = Depends(get_db),
