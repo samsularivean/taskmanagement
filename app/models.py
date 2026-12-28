@@ -12,6 +12,22 @@ class Status(str, enum.Enum):
 class Role(str, enum.Enum):
     ADMIN="admin"; USER="user"
 
+class Category(Base):
+    __tablename__="categories"
+    id=Column(Integer,primary_key=True)
+    name=Column(String(80),unique=True,nullable=False)
+    slug=Column(String(80),unique=True,nullable=False)
+    color=Column(String(20),default="#7c3aed")
+    created_at=Column(DateTime,default=datetime.utcnow)
+
+class TaskStatus(Base):
+    __tablename__="task_statuses"
+    id=Column(Integer,primary_key=True)
+    name=Column(String(80),unique=True,nullable=False)
+    slug=Column(String(80),unique=True,nullable=False)
+    color=Column(String(20),default="#6366f1")
+    created_at=Column(DateTime,default=datetime.utcnow)
+
 class User(Base):
     __tablename__="users"
     id=Column(Integer,primary_key=True)

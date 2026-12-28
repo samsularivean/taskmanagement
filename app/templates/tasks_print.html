@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cetak Daftar Tugas</title>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:28px; color:#172033; font:12px/1.45 Arial,sans-serif; }
+    header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; padding-bottom:14px; border-bottom:2px solid #312e81; }
+    h1 { margin:0 0 5px; font-size:22px; }
+    .meta { color:#667085; }
+    .print-button { padding:8px 13px; border:0; border-radius:6px; color:#fff; background:#4f46e5; font-weight:bold; cursor:pointer; }
+    .print-logo { max-width:150px; max-height:58px; object-fit:contain; margin-left:18px; }
+    .print-header-right { display:flex; align-items:center; justify-content:flex-end; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { padding:8px; border:1px solid #d9deea; text-align:left; vertical-align:top; }
+    th { color:#fff; background:#312e81; font-size:10px; text-transform:uppercase; }
+    tbody tr:nth-child(even) { background:#f5f6fa; }
+    @media print {
+      @page { size:landscape; margin:12mm; }
+      body { margin:0; font-size:10px; }
+      .print-button { display:none; }
+      header { break-after:avoid; }
+      tr { break-inside:avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>Daftar Tugas</h1><div class="meta">{{ total }} tugas · Dicetak {{ generated_at }}</div></div>
+    <div class="print-header-right">{% if brand_logo_url() %}<img class="print-logo" src="{{ brand_logo_url() }}" alt="Logo">{% endif %}<button class="print-button" type="button" onclick="window.print()">Cetak</button></div>
+  </header>
+  <table>
+    <thead><tr><th>Kode</th><th>Judul</th><th>User</th><th>Kategori</th><th>Prioritas</th><th>Status</th><th>Progres</th><th>Tanggal Mulai</th><th>Tenggat</th></tr></thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr>
+        <td>{{ task.task_code }}</td><td>{{ task.title }}</td><td>{{ task.owner.username }}</td><td>{{ task.category }}</td>
+        <td>{{ task.priority }}</td><td>{{ task.status }}</td><td>{{ task.progress }}%</td>
+        <td>{{ task.start_date or '-' }}</td><td>{{ task.due_date or '-' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9">Tidak ada tugas yang cocok dengan filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <script>window.addEventListener('load', () => window.print());</script>
+</body>
+</html>

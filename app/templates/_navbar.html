@@ -1,9 +1,14 @@
 <nav class="app-navbar">
   <a class="nav-brand" href="/dashboard" aria-label="Task Management">
-    <span class="brand-mark">
+    {% set logo_url = brand_logo_url() %}
+    <span class="brand-mark {% if logo_url %}has-logo{% endif %}">
+      {% if logo_url %}
+      <img class="brand-logo" src="{{ logo_url }}" alt="">
+      {% else %}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
       </svg>
+      {% endif %}
     </span>
     <span class="brand-text">Task Management</span>
   </a>
@@ -18,10 +23,19 @@
       <span>Tasks</span>
     </a>
     {% if user.role == 'admin' %}
-    <a class="nav-link {% if request.url.path == '/users' %}active{% endif %}" href="/users" title="Users">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <span>Users</span>
-    </a>
+    <div class="nav-dropdown {% if request.url.path.startswith('/settings') or request.url.path.startswith('/users') %}active{% endif %}">
+      <a class="nav-link {% if request.url.path.startswith('/settings') or request.url.path.startswith('/users') %}active{% endif %}" href="/settings" aria-haspopup="true" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.6 2.77-.08-.02a1.7 1.7 0 0 0-1.78.48l-.06.06h-3.2l-.02-.08a1.7 1.7 0 0 0-1.33-1.24l-.08-.02-1.6-2.77.06-.06A1.7 1.7 0 0 0 10.1 14l-.02-.08v-3.2l.08-.02a1.7 1.7 0 0 0 1.24-1.33l.02-.08 2.77-1.6.06.06a1.7 1.7 0 0 0 1.88.34l.08-.02h3.2l.02.08a1.7 1.7 0 0 0 1.33 1.24l.08.02 1.6 2.77-.06.06A1.7 1.7 0 0 0 22 14l.02.08v3.2l-.08.02a1.7 1.7 0 0 0-1.24 1.33l-.02.08z"/></svg>
+        <span>Settings</span>
+        <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+      </a>
+      <div class="nav-menu" role="menu">
+        <a role="menuitem" class="{% if request.url.path == '/users' %}selected{% endif %}" href="/users"><span class="menu-dot"></span>User</a>
+        <a role="menuitem" class="{% if request.url.path.startswith('/settings/categories') %}selected{% endif %}" href="/settings/categories"><span class="menu-dot"></span>Kategori</a>
+        <a role="menuitem" class="{% if request.url.path.startswith('/settings/statuses') %}selected{% endif %}" href="/settings/statuses"><span class="menu-dot"></span>Status</a>
+        <a role="menuitem" class="{% if request.url.path.startswith('/settings/logo') %}selected{% endif %}" href="/settings/logo"><span class="menu-dot"></span>Logo</a>
+      </div>
+    </div>
     {% endif %}
   </div>
 

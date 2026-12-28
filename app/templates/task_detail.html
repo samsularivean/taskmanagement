@@ -23,7 +23,7 @@
         <div class="meta-item"><span>Tenggat</span><strong>{{ task.due_date or '-' }}</strong></div>
       </div>
       <form class="status-form" method="post" action="/tasks/{{ task.id }}/status">
-        <select name="status">{% for s in ['Backlog','To Do','In Progress','Review','Done','Blocked'] %}<option value="{{ s }}" {% if task.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <select name="status">{% for s in statuses %}<option value="{{ s.name }}" {% if task.status==s.name %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
         <button class="btn btn-primary" type="submit">Update Status</button>
       </form>
     </article>

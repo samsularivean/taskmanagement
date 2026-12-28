@@ -28,7 +28,7 @@
     </article>
     <article class="stat-card" style="--stat-color:#059669;--stat-tint:rgba(5,150,105,.09)">
       <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-      <div class="stat-label">Tugas Selesai</div><div class="stat-value">{{ status_counts['Done'] }}</div>
+      <div class="stat-label">Tugas Selesai</div><div class="stat-value">{{ status_counts.get('Done', 0) }}</div>
     </article>
     <article class="stat-card" style="--stat-color:#dc2626;--stat-tint:rgba(220,38,38,.08)">
       <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
@@ -68,7 +68,7 @@
 <script>
 new Chart(document.getElementById('statusChart'), {
   type:'doughnut',
-  data:{labels:['Backlog','To Do','In Progress','Review','Done','Blocked'],datasets:[{data:[{{ status_counts['Backlog'] }},{{ status_counts['To Do'] }},{{ status_counts['In Progress'] }},{{ status_counts['Review'] }},{{ status_counts['Done'] }},{{ status_counts['Blocked'] }}],backgroundColor:['#94a3b8','#818cf8','#38bdf8','#fbbf24','#34d399','#fb7185'],borderWidth:0}]},
+  data:{labels:{{ status_chart|map(attribute='name')|list|tojson }},datasets:[{data:{{ status_chart|map(attribute='count')|list|tojson }},backgroundColor:{{ status_chart|map(attribute='color')|list|tojson }},borderWidth:0}]},
   options:{responsive:true,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:12,font:{size:11}}}}}
 });
 </script>

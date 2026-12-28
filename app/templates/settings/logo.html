@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · Logo | Task Management</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <style>
+    .logo-settings-card { max-width:760px; padding:22px; }
+    .logo-preview { min-height:170px; display:grid; place-items:center; margin:4px 0 22px; padding:22px; border:1px dashed #cbd5e1; border-radius:12px; background:#f8fafc; }
+    .logo-preview img { max-width:min(100%,360px); max-height:130px; object-fit:contain; }
+    .logo-placeholder { width:68px; height:68px; display:grid; place-items:center; border-radius:18px; color:#fff; background:linear-gradient(135deg,#8b5cf6,#6366f1); font-size:30px; font-weight:800; }
+    .logo-upload-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    .logo-upload-row input[type=file] { min-width:220px; flex:1; padding:10px; border:1px solid var(--border); border-radius:9px; background:#fff; }
+    .logo-hint { margin:9px 0 0; color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+{% include "_navbar.html" %}
+<main class="page-shell">
+  <header class="page-header"><div><h1>Pengaturan Logo</h1><p>Logo akan digunakan pada login, navbar, hasil cetak, dan file ekspor.</p></div></header>
+  <nav class="settings-tabs" aria-label="Pengaturan">
+    <a href="/users">User</a><a href="/settings/categories">Kategori</a><a href="/settings/statuses">Status</a><a class="active" href="/settings/logo">Logo</a>
+  </nav>
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+  <section class="panel logo-settings-card">
+    <h2 style="margin:0 0 6px;font-size:17px">Logo aplikasi</h2>
+    <p style="margin:0;color:var(--muted);font-size:13px">Unggah gambar PNG, JPG, atau WEBP. Gambar akan disimpan sebagai PNG dan logo sebelumnya akan diganti.</p>
+    <div class="logo-preview">
+      {% if logo_url %}<img src="{{ logo_url }}" alt="Logo aplikasi saat ini">
+      {% else %}<div class="logo-placeholder" aria-label="Logo default">✓</div>{% endif %}
+    </div>
+    <form method="post" action="/settings/logo" enctype="multipart/form-data">
+      <div class="logo-upload-row">
+        <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" required>
+        <button class="btn btn-primary" type="submit">Simpan Logo</button>
+      </div>
+      <p class="logo-hint">Ukuran maksimal 2 MB. File gambar divalidasi sebelum disimpan.</p>
+    </form>
+  </section>
+</main>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
