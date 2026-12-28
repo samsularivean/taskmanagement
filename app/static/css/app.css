@@ -109,6 +109,9 @@ tbody tr:last-child td { border-bottom:0; }
 .badge.priority-medium { color:#1d4ed8; background:#dbeafe; }
 .badge.priority-high { color:#b45309; background:#ffedd5; }
 .badge.priority-urgent { color:#b91c1c; background:#fee2e2; }
+.badge.admin { color:#fff; background:#7c3aed; }
+.badge.user { color:#64748b; background:#eef2f7; }
+.role-badge { margin-left:6px; font-size:10px; }
 
 .progress-track { height:7px; overflow:hidden; border-radius:999px; background:#edf0f5; }
 .progress-track span { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#8b5cf6,#6366f1); }

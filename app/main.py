@@ -27,6 +27,13 @@ def current_user(request: Request, db: Session = Depends(get_db)):
         return None
     return db.get(User, uid)
 
+def require_admin(user=Depends(current_user)):
+    if not user:
+        raise HTTPException(status_code=307, headers={"location": "/login"})
+    if user.role != "admin":
+        raise HTTPException(status_code=403)
+    return user
+
 @app.get("/", response_class=HTMLResponse)
 def root(request: Request, user=Depends(current_user)):
     if user: return RedirectResponse("/dashboard", status_code=302)
@@ -85,7 +92,9 @@ def dashboard(request: Request, user=Depends(current_user), db: Session = Depend
 @app.get("/tasks", response_class=HTMLResponse)
 def tasks_list(request: Request, user=Depends(current_user), db: Session = Depends(get_db), q: str="", status: str="", priority: str="", category: str="", date_from: str="", date_to: str="", page: int=1):
     if not user: return RedirectResponse("/login", status_code=302)
-    query = db.query(DailyTask).filter(DailyTask.user_id==user.id)
+    query = db.query(DailyTask)
+    if user.role != "admin":
+        query = query.filter(DailyTask.user_id==user.id)
     if q: query = query.filter(DailyTask.title.ilike(f"%{q}%"))
     if status: query = query.filter(DailyTask.status==status)
     if priority: query = query.filter(DailyTask.priority==priority)
@@ -142,14 +151,14 @@ def task_create(request: Request, user=Depends(current_user), db: Session = Depe
 def task_detail(request: Request, tid: int, user=Depends(current_user), db: Session = Depends(get_db)):
     if not user: return RedirectResponse("/login", status_code=302)
     t = db.get(DailyTask, tid)
-    if not t or t.user_id != user.id: raise HTTPException(404)
+    if not t or (t.user_id != user.id and user.role != "admin"): raise HTTPException(404)
     return templates.TemplateResponse(request, "task_detail.html", {"user": user, "task": t})
 
 @app.get("/tasks/{tid}/edit", response_class=HTMLResponse)
 def task_edit_page(request: Request, tid: int, user=Depends(current_user), db: Session = Depends(get_db)):
     if not user: return RedirectResponse("/login", status_code=302)
     t = db.get(DailyTask, tid)
-    if not t or t.user_id != user.id: raise HTTPException(404)
+    if not t or (t.user_id != user.id and user.role != "admin"): raise HTTPException(404)
     return templates.TemplateResponse(request, "task_form.html", {"user": user, "task": t})
 
 @app.post("/tasks/{tid}/edit")
@@ -159,7 +168,7 @@ def task_update(request: Request, tid: int, user=Depends(current_user), db: Sess
     start_date: str=Form(""), due_date: str=Form("")):
     if not user: return RedirectResponse("/login", status_code=302)
     t = db.get(DailyTask, tid)
-    if not t or t.user_id != user.id: raise HTTPException(404)
+    if not t or (t.user_id != user.id and user.role != "admin"): raise HTTPException(404)
     from datetime import date, datetime
     old = t.status
     t.title=title; t.description=description; t.category=category; t.priority=priority
@@ -178,7 +187,7 @@ def task_update(request: Request, tid: int, user=Depends(current_user), db: Sess
 def task_status(request: Request, tid: int, user=Depends(current_user), db: Session = Depends(get_db), status: str=Form(...)):
     if not user: return RedirectResponse("/login", status_code=302)
     t = db.get(DailyTask, tid)
-    if not t or t.user_id != user.id: raise HTTPException(404)
+    if not t or (t.user_id != user.id and user.role != "admin"): raise HTTPException(404)
     from datetime import datetime
     old=t.status; t.status=status
     if status=="Done" and not t.completed_at: t.completed_at=datetime.utcnow()
@@ -192,14 +201,13 @@ def task_status(request: Request, tid: int, user=Depends(current_user), db: Sess
 def task_delete(request: Request, tid: int, user=Depends(current_user), db: Session = Depends(get_db)):
     if not user: return RedirectResponse("/login", status_code=302)
     t = db.get(DailyTask, tid)
-    if not t or t.user_id != user.id: raise HTTPException(404)
+    if not t or (t.user_id != user.id and user.role != "admin"): raise HTTPException(404)
     db.delete(t); db.commit()
     return RedirectResponse("/tasks", status_code=302)
 
 # User management (admin)
 @app.get("/users", response_class=HTMLResponse)
-def users_list(request: Request, user=Depends(current_user), db: Session = Depends(get_db), q: str="", page: int=1):
-    if not user: return RedirectResponse("/login", status_code=302)
+def users_list(request: Request, admin=Depends(require_admin), db: Session = Depends(get_db), q: str="", page: int=1):
     query = db.query(User)
     if q:
         query = query.filter((User.username.ilike(f"%{q}%")) | (User.email.ilike(f"%{q}%")))
@@ -211,32 +219,29 @@ def users_list(request: Request, user=Depends(current_user), db: Session = Depen
         page = pages
     users = query.order_by(User.created_at.desc()).offset((page-1)*per_page).limit(per_page).all()
     return templates.TemplateResponse(request, "users.html", {
-        "user": user, "users": users, "total": total, "q": q,
+        "user": admin, "users": users, "total": total, "q": q,
         "page": page, "pages": pages,
     })
 
 @app.post("/users/new")
-def user_create(request: Request, user=Depends(current_user), db: Session = Depends(get_db), username: str=Form(...), email: str=Form(...), password: str=Form(...)):
-    if not user: return RedirectResponse("/login", status_code=302)
-    from passlib.context import CryptContext
+def user_create(request: Request, admin=Depends(require_admin), db: Session = Depends(get_db), username: str=Form(...), email: str=Form(...), password: str=Form(...), role: str=Form("user")):
     existing = db.query(User).filter((User.username==username) | (User.email==email)).first()
     if existing:
         users = db.query(User).order_by(User.created_at.desc()).all()
         return templates.TemplateResponse(
             request, "users.html",
-            {"user": user, "users": users, "total": len(users), "q": "", "page": 1, "pages": 1,
+            {"user": admin, "users": users, "total": len(users), "q": "", "page": 1, "pages": 1,
              "error": "Username atau email sudah digunakan"},
             status_code=400,
         )
-    pwd = CryptContext(schemes=["bcrypt"], deprecated="auto")
-    db.add(User(username=username, email=email, password_hash=pwd.hash(password)))
+    role = role if role in ("admin","user") else "user"
+    db.add(User(username=username, email=email, password_hash=pwd.hash(password), role=role))
     db.commit()
     return RedirectResponse("/users", status_code=302)
 
 @app.post("/users/{uid}/delete")
-def user_delete(request: Request, uid: int, user=Depends(current_user), db: Session = Depends(get_db)):
-    if not user: return RedirectResponse("/login", status_code=302)
+def user_delete(request: Request, admin=Depends(require_admin), uid: int, db: Session = Depends(get_db)):
     u = db.get(User, uid)
-    if u and u.id != user.id:
+    if u and u.id != admin.id:
         db.delete(u); db.commit()
     return RedirectResponse("/users", status_code=302)

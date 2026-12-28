@@ -14,9 +14,9 @@
     <div class="filter-actions"><button class="btn btn-primary" type="submit">Cari</button><a class="btn btn-secondary" href="/users">Reset</a></div>
   </form>
   <section class="panel">
-    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Pengguna</th><th>Email</th><th>Terdaftar</th><th>Aksi</th></tr></thead>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Pengguna</th><th>Email</th><th>Role</th><th>Terdaftar</th><th>Aksi</th></tr></thead>
       <tbody>{% for u in users %}
-      <tr><td>#{{ u.id }}</td><td><div style="display:flex;align-items:center;gap:9px"><span class="avatar" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">{{ u.username[0] }}</span><strong>{{ u.username }}</strong></div></td><td>{{ u.email }}</td><td>{{ u.created_at.strftime('%d %b %Y') if u.created_at else '-' }}</td><td>{% if u.id != user.id %}<button class="btn-icon" type="button" data-modal-open="delete-user-{{ u.id }}" title="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg></button>{% else %}<span class="badge todo">Anda</span>{% endif %}</td></tr>
+      <tr><td>#{{ u.id }}</td><td><div style="display:flex;align-items:center;gap:9px"><span class="avatar" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">{{ u.username[0] }}</span><strong>{{ u.username }}</strong></div></td><td>{{ u.email }}</td><td><span class="badge {{ u.role }}">{{ u.role }}</span></td><td>{{ u.created_at.strftime('%d %b %Y') if u.created_at else '-' }}</td><td>{% if u.id != user.id %}<button class="btn-icon" type="button" data-modal-open="delete-user-{{ u.id }}" title="Hapus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg></button>{% else %}<span class="badge todo">Anda</span>{% endif %}</td></tr>
       <div class="modal-backdrop" id="delete-user-{{ u.id }}"><div class="modal"><div class="modal-header"><h3>Hapus pengguna?</h3><button class="modal-close" type="button" data-modal-close>&times;</button></div><div class="modal-body">Pengguna <strong>{{ u.username }}</strong> beserta tugasnya akan dihapus permanen.</div><div class="modal-actions"><button class="btn btn-secondary" type="button" data-modal-close>Batal</button><form method="post" action="/users/{{ u.id }}/delete"><button class="btn btn-danger" type="submit">Hapus</button></form></div></div></div>
       {% else %}<tr><td colspan="5"><div class="empty-state"><strong>Tidak ada pengguna</strong></div></td>{% endfor %}</tbody>
     </table></div>
@@ -27,6 +27,7 @@
   <form method="post" action="/users/new"><div class="modal-body"><div class="form-grid">
     <div><label>Username</label><input name="username" placeholder="username" required></div><div><label>Email</label><input name="email" type="email" placeholder="nama@email.com" required></div>
     <div class="full"><label>Password</label><input name="password" type="password" minlength="6" placeholder="Minimal 6 karakter" required></div>
+    <div><label>Role</label><select name="role"><option value="user">User</option><option value="admin">Admin</option></select></div>
   </div></div><div class="modal-actions"><button class="btn btn-secondary" type="button" data-modal-close>Batal</button><button class="btn btn-primary" type="submit">Tambah Pengguna</button></div></form>
 </div></div>
 <script src="/static/js/app.js"></script>
