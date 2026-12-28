@@ -240,7 +240,7 @@ def user_create(request: Request, admin=Depends(require_admin), db: Session = De
     return RedirectResponse("/users", status_code=302)
 
 @app.post("/users/{uid}/delete")
-def user_delete(request: Request, admin=Depends(require_admin), uid: int, db: Session = Depends(get_db)):
+def user_delete(request: Request, uid: int, admin=Depends(require_admin), db: Session = Depends(get_db)):
     u = db.get(User, uid)
     if u and u.id != admin.id:
         db.delete(u); db.commit()
