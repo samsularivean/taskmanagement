@@ -66,15 +66,18 @@ def dashboard(request: Request, user=Depends(current_user), db: Session = Depend
 
 # Tasks CRUD
 @app.get("/tasks", response_class=HTMLResponse)
-def tasks_list(request: Request, user=Depends(current_user), db: Session = Depends(get_db), q: str="", status: str="", priority: str="", category: str=""):
+def tasks_list(request: Request, user=Depends(current_user), db: Session = Depends(get_db), q: str="", status: str="", priority: str="", category: str="", page: int=1):
     if not user: return RedirectResponse("/login", status_code=302)
     query = db.query(DailyTask).filter(DailyTask.user_id==user.id)
     if q: query = query.filter(DailyTask.title.ilike(f"%{q}%"))
     if status: query = query.filter(DailyTask.status==status)
     if priority: query = query.filter(DailyTask.priority==priority)
     if category: query = query.filter(DailyTask.category==category)
-    tasks = query.order_by(DailyTask.created_at.desc()).all()
-    return templates.TemplateResponse(request, "tasks_list.html", {"user": user, "tasks": tasks, "q": q, "status": status, "priority": priority, "category": category})
+    per_page=10
+    total=query.count()
+    tasks = query.order_by(DailyTask.created_at.desc()).offset((page-1)*per_page).limit(per_page).all()
+    pages=(total+per_page-1)//per_page
+    return templates.TemplateResponse(request, "tasks_list.html", {"user": user, "tasks": tasks, "q": q, "status": status, "priority": priority, "category": category, "page": page, "pages": pages, "total": total})
 
 @app.get("/tasks/new", response_class=HTMLResponse)
 def task_new(request: Request, user=Depends(current_user)):
@@ -151,3 +154,28 @@ def task_delete(request: Request, tid: int, user=Depends(current_user), db: Sess
     if not t or t.user_id != user.id: raise HTTPException(404)
     db.delete(t); db.commit()
     return RedirectResponse("/tasks", status_code=302)
+ 
+ #   U s e r   m a n a g e m e n t   ( a d m i n )  
+ @ a p p . g e t ( " / u s e r s " ,   r e s p o n s e _ c l a s s = H T M L R e s p o n s e )  
+ d e f   u s e r s _ l i s t ( r e q u e s t :   R e q u e s t ,   u s e r = D e p e n d s ( c u r r e n t _ u s e r ) ,   d b :   S e s s i o n   =   D e p e n d s ( g e t _ d b ) ) :  
+         i f   n o t   u s e r :   r e t u r n   R e d i r e c t R e s p o n s e ( " / l o g i n " ,   s t a t u s _ c o d e = 3 0 2 )  
+         u s e r s   =   d b . q u e r y ( U s e r ) . a l l ( )  
+         r e t u r n   t e m p l a t e s . T e m p l a t e R e s p o n s e ( r e q u e s t ,   " u s e r s . h t m l " ,   { " u s e r " :   u s e r ,   " u s e r s " :   u s e r s } )  
+  
+ @ a p p . p o s t ( " / u s e r s / n e w " )  
+ d e f   u s e r _ c r e a t e ( r e q u e s t :   R e q u e s t ,   u s e r = D e p e n d s ( c u r r e n t _ u s e r ) ,   d b :   S e s s i o n   =   D e p e n d s ( g e t _ d b ) ,   u s e r n a m e :   s t r = F o r m ( . . . ) ,   e m a i l :   s t r = F o r m ( . . . ) ,   p a s s w o r d :   s t r = F o r m ( . . . ) ) :  
+         i f   n o t   u s e r :   r e t u r n   R e d i r e c t R e s p o n s e ( " / l o g i n " ,   s t a t u s _ c o d e = 3 0 2 )  
+         f r o m   p a s s l i b . c o n t e x t   i m p o r t   C r y p t C o n t e x t  
+         p w d   =   C r y p t C o n t e x t ( s c h e m e s = [ " b c r y p t " ] ,   d e p r e c a t e d = " a u t o " )  
+         d b . a d d ( U s e r ( u s e r n a m e = u s e r n a m e ,   e m a i l = e m a i l ,   p a s s w o r d _ h a s h = p w d . h a s h ( p a s s w o r d ) ) )  
+         d b . c o m m i t ( )  
+         r e t u r n   R e d i r e c t R e s p o n s e ( " / u s e r s " ,   s t a t u s _ c o d e = 3 0 2 )  
+  
+ @ a p p . p o s t ( " / u s e r s / { u i d } / d e l e t e " )  
+ d e f   u s e r _ d e l e t e ( r e q u e s t :   R e q u e s t ,   u i d :   i n t ,   u s e r = D e p e n d s ( c u r r e n t _ u s e r ) ,   d b :   S e s s i o n   =   D e p e n d s ( g e t _ d b ) ) :  
+         i f   n o t   u s e r :   r e t u r n   R e d i r e c t R e s p o n s e ( " / l o g i n " ,   s t a t u s _ c o d e = 3 0 2 )  
+         u   =   d b . g e t ( U s e r ,   u i d )  
+         i f   u   a n d   u . i d   ! =   u s e r . i d :  
+                 d b . d e l e t e ( u ) ;   d b . c o m m i t ( )  
+         r e t u r n   R e d i r e c t R e s p o n s e ( " / u s e r s " ,   s t a t u s _ c o d e = 3 0 2 )  
+ 
