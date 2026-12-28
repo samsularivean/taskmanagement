@@ -9,6 +9,10 @@ if not db.query(User).filter(User.username=="admin").first():
     db.commit()
     print("Seeded admin / admin123")
 else:
-    print("Admin exists")
+    admin = db.query(User).filter(User.username=="admin").first()
+    if admin:
+        admin.role = "admin"
+        db.commit()
+        print("Admin role ensured: admin")
 db.close()
 

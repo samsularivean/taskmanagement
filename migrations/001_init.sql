@@ -40,3 +40,5 @@ CREATE TABLE IF NOT EXISTS task_workflows (
   created_at TIMESTAMP DEFAULT NOW()
 );
 INSERT INTO users(username,email,password_hash) VALUES ('admin','admin@example.com','$2b$12$placeholder') ON CONFLICT DO NOTHING;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) DEFAULT 'user';
+UPDATE users SET role='admin' WHERE username='admin' AND (role IS NULL OR role='user');
