@@ -1,19 +1,30 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Task Form</title>
-<style>body{margin:0;font-family:system-ui;background:#f5f7fb}
-.nav{padding:12px 24px;background:rgba(255,255,255,.6);backdrop-filter:blur(12px)}
-.card{background:rgba(255,255,255,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:16px;margin:24px;max-width:700px}
-input,textarea,select{width:100%;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #ddd;box-sizing:border-box}
-button{padding:10px 16px;border:none;border-radius:8px;background:#667eea;color:#fff;cursor:pointer}
-</style></head>
-<body><div class="nav"><a href="/tasks">← Back</a></div>
-<div class="card"><h2>{% if task %}Edit Task{% else %}New Task{% endif %}</h2>
-<form method="post" action="{% if task %}/tasks/{{task.id}}/edit{% else %}/tasks/new{% endif %}">
-<input name="title" value="{{task.title if task else ''}}" placeholder="Title" required>
-<textarea name="description" placeholder="Description">{{task.description if task else ''}}</textarea>
-<select name="category">{% for c in ['Operasional','Development','Meeting','Maintenance'] %}<option {% if task and task.category==c %}selected{% endif %}>{{c}}</option>{% endfor %}</select>
-<select name="priority">{% for p in ['Low','Medium','High','Urgent'] %}<option {% if task and task.priority==p %}selected{% endif %}>{{p}}</option>{% endfor %}</select>
-<select name="status">{% for s in ['Backlog','To Do','In Progress','Review','Done','Blocked'] %}<option {% if task and task.status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
-<input name="progress" type="number" min="0" max="100" value="{{task.progress if task else 0}}">
-<input name="start_date" type="date" value="{{task.start_date if task else ''}}">
-<input name="due_date" type="date" value="{{task.due_date if task else ''}}">
-<button type="submit">Save</button></form></div></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if task %}Edit Tugas{% else %}Tugas Baru{% endif %} | Task Management</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+{% include "_navbar.html" %}
+<main class="page-shell">
+  <header class="page-header"><div><h1>{% if task %}Edit Tugas{% else %}Buat Tugas Baru{% endif %}</h1><p>Lengkapi informasi pekerjaan dan jadwal pelaksanaan.</p></div><a class="btn btn-secondary" href="/tasks">Kembali</a></header>
+  <section class="panel form-panel">
+    <form method="post" action="{% if task %}/tasks/{{ task.id }}/edit{% else %}/tasks/new{% endif %}" style="padding:20px">
+      <div class="form-grid">
+        <div class="full"><label>Judul tugas</label><input name="title" value="{{ task.title if task else '' }}" placeholder="Contoh: Perbaikan laporan bulanan" required></div>
+        <div class="full"><label>Deskripsi</label><textarea name="description" placeholder="Jelaskan pekerjaan atau hasil yang diharapkan">{{ task.description if task else '' }}</textarea></div>
+        <div><label>Kategori</label><select name="category">{% for c in ['Operasional','Development','Meeting','Maintenance'] %}<option {% if task and task.category==c %}selected{% elif not task and c=='Operasional' %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+        <div><label>Prioritas</label><select name="priority">{% for p in ['Low','Medium','High','Urgent'] %}<option {% if task and task.priority==p %}selected{% elif not task and p=='Medium' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+        <div><label>Status awal</label><select name="status">{% for s in ['Backlog','To Do','In Progress','Review','Done','Blocked'] %}<option {% if task and task.status==s %}selected{% elif not task and s=='To Do' %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+        <div><label>Progres (%)</label><input name="progress" type="number" min="0" max="100" value="{{ task.progress if task else 0 }}"></div>
+        <div><label>Tanggal mulai</label><input name="start_date" type="date" value="{{ task.start_date if task else '' }}"></div>
+        <div><label>Tenggat</label><input name="due_date" type="date" value="{{ task.due_date if task else '' }}"></div>
+      </div>
+      <div class="form-actions"><a class="btn btn-secondary" href="/tasks">Batal</a><button class="btn btn-primary" type="submit">{% if task %}Simpan Perubahan{% else %}Buat Tugas{% endif %}</button></div>
+    </form>
+  </section>
+</main>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

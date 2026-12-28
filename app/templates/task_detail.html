@@ -1,18 +1,47 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Task Detail</title>
-<style>body{margin:0;font-family:system-ui;background:#f5f7fb}
-.nav{padding:12px 24px;background:rgba(255,255,255,.6);backdrop-filter:blur(12px)}
-.card{background:rgba(255,255,255,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:16px;margin:24px}
-.timeline{border-left:2px solid #667eea;padding-left:16px}
-.step{margin:12px 0}
-</style></head>
-<body><div class="nav"><a href="/tasks">← Tasks</a> <a href="/tasks/{{task.id}}/edit">Edit</a></div>
-<div class="card"><h2>{{task.task_code}} — {{task.title}}</h2>
-<p>{{task.description}}</p>
-<p>Status: {{task.status}} · Priority: {{task.priority}} · Progress: {{task.progress}}%</p>
-<p>Start: {{task.start_date}} · Due: {{task.due_date}} · Completed: {{task.completed_at}}</p>
-<form method="post" action="/tasks/{{task.id}}/status" style="display:flex;gap:8px">
-<select name="status">{% for s in ['Backlog','To Do','In Progress','Review','Done','Blocked'] %}<option value="{{s}}" {% if task.status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
-<button>Update Status</button></form></div>
-<div class="card"><h3>Timeline</h3><div class="timeline">
-{% for w in task.workflows %}<div class="step"><b>{{w.step_name}}</b> {{w.from_status}} → {{w.to_status}}<br><small>{{w.created_at}} · {{w.note}}</small></div>{% endfor %}</div></div>
-</body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ task.task_code }} | Task Management</title><link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+{% include "_navbar.html" %}
+<main class="page-shell">
+  <header class="page-header"><div><span class="task-code">{{ task.task_code }}</span><h1>Detail Tugas</h1></div><a class="btn btn-secondary" href="/tasks">Kembali</a></header>
+  <section class="detail-grid">
+    <article class="panel" style="padding:20px">
+      <div class="detail-title">
+        <div><h1>{{ task.title }}</h1><span class="badge {% if task.status=='In Progress' %}progress{% elif task.status=='To Do' %}todo{% elif task.status=='Done' %}done{% elif task.status=='Blocked' %}blocked{% elif task.status=='Review' %}review{% else %}backlog{% endif %}">{{ task.status }}</span></div>
+        <div class="actions"><a class="btn btn-secondary" href="/tasks/{{ task.id }}/edit">Edit</a><button class="btn btn-danger" type="button" data-modal-open="delete-detail">Hapus</button></div>
+      </div>
+      <p class="detail-description">{{ task.description or 'Tidak ada deskripsi.' }}</p>
+      <div class="progress-track" style="height:9px"><span style="width:{{ task.progress }}%"></span></div><p><strong>{{ task.progress }}%</strong> selesai</p>
+      <div class="meta-grid">
+        <div class="meta-item"><span>Prioritas</span><strong>{{ task.priority }}</strong></div>
+        <div class="meta-item"><span>Kategori</span><strong>{{ task.category }}</strong></div>
+        <div class="meta-item"><span>Mulai</span><strong>{{ task.start_date or '-' }}</strong></div>
+        <div class="meta-item"><span>Tenggat</span><strong>{{ task.due_date or '-' }}</strong></div>
+      </div>
+      <form class="status-form" method="post" action="/tasks/{{ task.id }}/status">
+        <select name="status">{% for s in ['Backlog','To Do','In Progress','Review','Done','Blocked'] %}<option value="{{ s }}" {% if task.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <button class="btn btn-primary" type="submit">Update Status</button>
+      </form>
+    </article>
+    <aside class="panel"><div class="panel-header"><h3>Timeline</h3></div>
+      <div class="timeline">
+        {% for w in task.workflows|sort(attribute='created_at', reverse=true) %}
+        <div class="timeline-item"><h4>{{ w.step_name }}</h4><p>{% if w.from_status %}{{ w.from_status }} → {% endif %}{{ w.to_status }}<br>{{ w.created_at }}{% if w.note %} · {{ w.note }}{% endif %}</p></div>
+        {% else %}<div class="empty-state"><strong>Belum ada riwayat</strong></div>{% endfor %}
+      </div>
+    </aside>
+  </section>
+</main>
+<div class="modal-backdrop" id="delete-detail">
+  <div class="modal"><div class="modal-header"><h3>Hapus tugas?</h3><button class="modal-close" type="button" data-modal-close>&times;</button></div>
+    <div class="modal-body">Tugas <strong>{{ task.title }}</strong> beserta timeline-nya akan dihapus permanen.</div>
+    <div class="modal-actions"><button class="btn btn-secondary" type="button" data-modal-close>Batal</button><form method="post" action="/tasks/{{ task.id }}/delete"><button class="btn btn-danger" type="submit">Hapus</button></form></div>
+  </div>
+</div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
